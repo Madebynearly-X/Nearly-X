@@ -5,10 +5,12 @@ import { runInNewContext } from "node:vm";
 
 const themeScript = await readFile(new URL("../theme.js", import.meta.url), "utf8");
 const themeStyles = await readFile(new URL("../theme.css", import.meta.url), "utf8");
+const siteStyles = await readFile(new URL("../styles.css", import.meta.url), "utf8");
 
 function createBrowser({ prefersDark = false, storage = new Map() } = {}) {
   const documentEvents = new Map();
   const mediaEvents = new Map();
+  let matchMediaCalls = 0;
   const buttonEvents = new Map();
   const buttonAttributes = new Map();
   const root = {
@@ -86,6 +88,7 @@ function createBrowser({ prefersDark = false, storage = new Map() } = {}) {
       },
     },
     matchMedia() {
+      matchMediaCalls += 1;
       return media;
     },
     dispatchEvent() {},
@@ -102,12 +105,15 @@ function createBrowser({ prefersDark = false, storage = new Map() } = {}) {
     },
     console: { warn: (...args) => warnings.push(args) },
   });
+  const initialTheme = root.dataset.theme;
   documentEvents.get("DOMContentLoaded")();
 
   return {
     button,
     buttonAttributes,
     buttonEvents,
+    initialTheme,
+    matchMediaCalls,
     mediaEvents,
     meta,
     nav,
@@ -117,45 +123,44 @@ function createBrowser({ prefersDark = false, storage = new Map() } = {}) {
   };
 }
 
-test("theme follows the system preference until a visitor chooses a theme", () => {
+test("first-time visitors get light mode regardless of the system preference", () => {
   const browser = createBrowser({ prefersDark: true });
 
-  assert.equal(browser.root.dataset.theme, "dark");
-  assert.equal(browser.meta.content, "#0B0D12");
-  assert.equal(browser.buttonAttributes.get("aria-label"), "Switch to light mode");
-
-  browser.mediaEvents.get("change")({ matches: false });
-
+  assert.equal(browser.initialTheme, "light");
   assert.equal(browser.root.dataset.theme, "light");
   assert.equal(browser.meta.content, "#f5f5f7");
+  assert.equal(browser.buttonAttributes.get("aria-label"), "Switch to dark mode");
+  assert.equal(browser.matchMediaCalls, 0);
 });
 
 test("a manual theme choice persists and is restored on the next page load", () => {
-  const storage = new Map([["nearly-theme", "dark"]]);
-  const firstVisit = createBrowser({ storage });
+  const storage = new Map();
+  const firstVisit = createBrowser({ prefersDark: true, storage });
 
-  assert.equal(firstVisit.root.dataset.theme, "dark");
+  assert.equal(firstVisit.initialTheme, "light");
   firstVisit.buttonEvents.get("click")();
 
-  assert.equal(firstVisit.root.dataset.theme, "light");
-  assert.equal(storage.get("nearly-theme"), "light");
-  assert.equal(firstVisit.buttonAttributes.get("aria-label"), "Switch to dark mode");
+  assert.equal(firstVisit.root.dataset.theme, "dark");
+  assert.equal(storage.get("nearly-theme"), "dark");
+  assert.equal(firstVisit.buttonAttributes.get("aria-label"), "Switch to light mode");
 
-  const nextVisit = createBrowser({ prefersDark: true, storage });
+  const nextVisit = createBrowser({ prefersDark: false, storage });
+  assert.equal(nextVisit.initialTheme, "dark");
+  assert.equal(nextVisit.buttonAttributes.get("aria-pressed"), "true");
+  nextVisit.buttonEvents.get("click")();
+
   assert.equal(nextVisit.root.dataset.theme, "light");
-  assert.equal(nextVisit.buttonAttributes.get("aria-pressed"), "false");
+  assert.equal(storage.get("nearly-theme"), "light");
 });
 
-test("a manual choice overrides later operating-system changes", () => {
-  const browser = createBrowser();
-  browser.buttonEvents.get("click")();
-  browser.mediaEvents.get("change")({ matches: false });
+test("the initial theme is applied before the page finishes loading", () => {
+  const browser = createBrowser({ prefersDark: true });
 
-  assert.equal(browser.root.dataset.theme, "dark");
-  assert.equal(browser.storage.get("nearly-theme"), "dark");
+  assert.equal(browser.initialTheme, "light");
+  assert.equal(browser.root.dataset.theme, "light");
 });
 
-test("public site pages load the early theme script and shared theme stylesheet", async () => {
+test("public site pages load the current early theme script and shared stylesheets", async () => {
   const pages = [
     "index.html",
     "landing-pages.html",
@@ -175,11 +180,11 @@ test("public site pages load the early theme script and shared theme stylesheet"
 
   for (const page of pages) {
     const markup = await readFile(new URL(`../${page}`, import.meta.url), "utf8");
-    assert.match(markup, /<script src="\/theme\.js\?v=1"><\/script>/, page);
+    assert.match(markup, /<script src="\/theme\.js\?v=2"><\/script>/, page);
     assert.match(markup, /<link rel="stylesheet" href="\/theme\.css\?v=1">/, page);
     assert.ok(
-      markup.indexOf('<meta name="theme-color"') < markup.indexOf('<script src="/theme.js?v=1">')
-        && markup.indexOf('<script src="/theme.js?v=1">') < markup.indexOf('<link rel="stylesheet"'),
+      markup.indexOf('<meta name="theme-color"') < markup.indexOf('<script src="/theme.js?v=2">')
+        && markup.indexOf('<script src="/theme.js?v=2">') < markup.indexOf('<link rel="stylesheet"'),
       `${page}: theme bootstrap must run after theme metadata and before stylesheets`,
     );
   }
@@ -193,6 +198,43 @@ test("public site pages load the early theme script and shared theme stylesheet"
 
   const operationsDashboard = await readFile(new URL("../dashboard.html", import.meta.url), "utf8");
   assert.doesNotMatch(operationsDashboard, /theme\.(?:js|css)/);
+});
+
+test("Pulse card text uses a card-sized flow layout without overlapping absolute positions", () => {
+  const pulseStyles = {
+    visual: siteStyles.match(/\.selected-demo__visual--pulse\s*\{([^}]*)\}/)?.[1],
+    wordmark: siteStyles.match(/\.selected-demo__wordmark\s*\{([^}]*)\}/)?.[1],
+    tagline: siteStyles.match(/\.selected-demo__tagline\s*\{([^}]*)\}/)?.[1],
+    wave: siteStyles.match(/\.selected-demo__wave\s*\{([^}]*)\}/)?.[1],
+    event: siteStyles.match(/\.selected-demo__event\s*\{([^}]*)\}/)?.[1],
+  };
+
+  assert.match(pulseStyles.visual, /display:\s*flex/);
+  assert.match(pulseStyles.visual, /container-type:\s*inline-size/);
+  assert.match(pulseStyles.wordmark, /12cqw/);
+  assert.match(pulseStyles.tagline, /position:\s*relative/);
+  assert.match(pulseStyles.wave, /position:\s*relative/);
+  assert.match(pulseStyles.event, /position:\s*relative/);
+  assert.doesNotMatch(pulseStyles.tagline, /top:/);
+  assert.doesNotMatch(pulseStyles.wave, /bottom:/);
+  assert.doesNotMatch(pulseStyles.event, /bottom:/);
+});
+
+test("light mockup surfaces retain readable ink when the site theme is dark", async () => {
+  const homepage = await readFile(new URL("../index.html", import.meta.url), "utf8");
+
+  assert.match(siteStyles, /\.browser,\.mini-window\s*\{[^}]*color:#1d1d1f/);
+  assert.match(siteStyles, /\.selected-demo__browser\s*\{[^}]*color:#6e6e73/);
+  assert.match(homepage, /background:var\(--bg\)/);
+});
+
+test("a manual theme choice overrides later operating-system changes", () => {
+  const browser = createBrowser();
+  browser.buttonEvents.get("click")();
+
+  assert.equal(browser.root.dataset.theme, "dark");
+  assert.equal(browser.storage.get("nearly-theme"), "dark");
+  assert.equal(browser.matchMediaCalls, 0);
 });
 
 test("shared FAQ indicators use native details state and reduced-motion-safe CSS", () => {
