@@ -91,7 +91,7 @@ Create a new project for an existing client.
 
 ```bash
 # Create a client
-curl -X POST https://nearly-x.pages.dev/api/create-client \
+curl -X POST https://nearly-x.co.za/api/create-client \
   -H "Authorization: Bearer YOUR_ADMIN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
@@ -102,7 +102,7 @@ curl -X POST https://nearly-x.pages.dev/api/create-client \
   }'
 
 # Create a project
-curl -X POST https://nearly-x.pages.dev/api/create-project \
+curl -X POST https://nearly-x.co.za/api/create-project \
   -H "Authorization: Bearer YOUR_ADMIN_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{

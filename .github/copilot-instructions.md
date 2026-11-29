@@ -2,7 +2,7 @@
 
 ## What this project is
 
-NEARLY Studio is an independent web design studio in Pretoria, South Africa (https://nearly-x.pages.dev/). Services: high-converting landing pages, professional business websites, and website maintenance. Positioning: premium, thoughtful, modern; clear scope; no surprise invoices.
+NEARLY Studio is an independent web design studio in Pretoria, South Africa (https://nearly-x.co.za/). Services: high-converting landing pages, professional business websites, and website maintenance. Positioning: premium, thoughtful, modern; clear scope; no surprise invoices.
 
 We are building an **AI-assisted marketing operation** (content, trend intelligence, approvals, publishing, analytics, lead tracking) whose goal is **qualified enquiries and paying clients**, not vanity metrics.
 
