@@ -5,6 +5,7 @@ A static, responsive website with an Apple-inspired minimalist direction (withou
 ## Pages
 - `index.html` — studio home
 - `concept-demos.html` — interactive sample websites with locally bundled stock photography
+- `insights/` — NEARLY Insights hub and original editorial articles
 - `landing-pages.html` — focused landing page service
 - `business-websites.html` — starter and business websites
 - `website-care.html` — maintenance service

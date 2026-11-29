@@ -176,6 +176,10 @@ test("public site pages load the current early theme script and shared styleshee
     "client-login.html",
     "client-portal.html",
     "404.html",
+    "insights/index.html",
+    "insights/website-cost-south-africa.html",
+    "insights/landing-page-vs-business-website.html",
+    "insights/monthly-vs-upfront-payments.html",
   ];
 
   for (const page of pages) {

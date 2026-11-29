@@ -107,6 +107,18 @@ No Core Web Vitals or browser screenshots were collected for this phase. Run [Pa
 
 Source inspection found responsive breakpoints and reduced-motion handling in the existing stylesheet, lazy-loaded homepage concept imagery with intrinsic dimensions, and Google Fonts imported from CSS. These observations are not performance measurements. Prioritise fixes only after field data or repeatable lab evidence identifies an issue; retest mobile navigation, image loading, form usability, horizontal overflow, and both saved themes in a real browser.
 
+## NEARLY Insights
+
+The NEARLY Insights resource centre is part of the public sitemap and uses the same canonical domain, shared theme, navigation, typography and footer as the service pages. Cloudflare Pages serves the hub at `https://nearly-x.co.za/insights/` because the directory's `index.html` resolves to the trailing-slash directory route. Article files resolve to extensionless routes:
+
+- `https://nearly-x.co.za/insights/website-cost-south-africa`
+- `https://nearly-x.co.za/insights/landing-page-vs-business-website`
+- `https://nearly-x.co.za/insights/monthly-vs-upfront-payments`
+
+The articles use the actual South African publication date of 2026-11-30, Organization-author attribution, BlogPosting structured data, BreadcrumbList structured data, estimated reading times, internal service links and contextual enquiry calls to action. Future editorial drafts should retain the reusable article structure and owner-review gate; no AI generation or publishing automation is implemented in this phase.
+
+The payment article reflects the current pricing page: landing-page plans at R700 per month for six months (about R4,200 total) or about R1,283 per month for three months (about R3,850 total); a R3,500 once-off landing page with a 50% deposit and balance before launch; plan inclusions, the five-day grace period, pause/reconnection terms, 50% Website Care discount after the six-month plan, and ownership of code, design assets and domain within five business days of final payment. Re-check these details against the live pricing page before republishing after any price or terms change.
+
 ## Future content ideas
 
 Build useful, original pages or articles only when NEARLY can provide accurate, practical guidance:
