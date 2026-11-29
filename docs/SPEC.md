@@ -16,7 +16,7 @@ Be proactive, ambitious, commercially minded, and relentless about measurable gr
 
 Business name: NEARLY Studio
 
-Website: https://nearly-x.pages.dev/
+Website: https://nearly-x.co.za/
 
 Location: Pretoria, South Africa.
 
@@ -40,7 +40,7 @@ Secondary objectives:
 - Increase brand awareness and recognition.
 - Build authority in web design, digital presence, and conversion optimisation.
 - Grow a relevant audience of entrepreneurs, startups, small businesses, professional service providers, and established businesses with outdated websites.
-- Drive qualified traffic to nearly-x.pages.dev.
+- Drive qualified traffic to nearly-x.co.za.
 - Turn social engagement into website visits, enquiries, consultations, and revenue.
 - Build a recognisable brand that stands out in the South African market before expanding internationally.
 
