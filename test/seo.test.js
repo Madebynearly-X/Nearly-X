@@ -14,6 +14,10 @@ const pages = [
   ["contact.html", "/contact"],
   ["privacy.html", "/privacy"],
   ["concept-demos.html", "/concept-demos"],
+  ["insights/index.html", "/insights/"],
+  ["insights/website-cost-south-africa.html", "/insights/website-cost-south-africa"],
+  ["insights/landing-page-vs-business-website.html", "/insights/landing-page-vs-business-website"],
+  ["insights/monthly-vs-upfront-payments.html", "/insights/monthly-vs-upfront-payments"],
 ];
 const servicePages = new Set([
   "business-websites.html",
@@ -21,6 +25,15 @@ const servicePages = new Set([
   "website-care.html",
   "digital-presence.html",
 ]);
+const articlePages = new Set([
+  "insights/website-cost-south-africa.html",
+  "insights/landing-page-vs-business-website.html",
+  "insights/monthly-vs-upfront-payments.html",
+]);
+const insightsHub = "insights/index.html";
+const publicationDate = "2026-11-30";
+
+assert.equal(articlePages.size, 3, "all three Insights articles must be covered");
 
 function getMetaContent(markup, selector) {
   const match = markup.match(selector);
@@ -60,7 +73,7 @@ test("indexable public pages have unique metadata, canonical URLs, and one prima
     assert.equal(twitterImage, ogImage);
 
     const jsonLdBlocks = [...head.matchAll(/<script\s+type="application\/ld\+json">([\s\S]*?)<\/script>/gi)];
-    if (filename === "index.html" || servicePages.has(filename)) {
+    if (filename === "index.html" || servicePages.has(filename) || filename === insightsHub || articlePages.has(filename)) {
       assert.equal(jsonLdBlocks.length, 1, `${filename} structured-data block count`);
     } else {
       assert.equal(jsonLdBlocks.length, 0, `${filename} unexpected structured-data block`);
@@ -74,6 +87,26 @@ test("indexable public pages have unique metadata, canonical URLs, and one prima
         assert.equal(structuredData["@type"], "Service", `${filename} structured-data type`);
         assert.equal(structuredData["@id"], `${expectedUrl}#service`, `${filename} service identifier`);
         assert.equal(structuredData.provider["@id"], `${productionOrigin}/#organization`);
+      }
+      if (filename === insightsHub) {
+        assert.equal(structuredData["@type"], "CollectionPage");
+        assert.equal(structuredData["@id"], `${productionOrigin}/insights/#page`);
+        assert.equal(structuredData.url, `${productionOrigin}/insights/`);
+        assert.equal(structuredData.mainEntity["@type"], "ItemList");
+        assert.equal(structuredData.mainEntity.itemListElement.length, 3);
+      }
+      if (articlePages.has(filename)) {
+        assert.equal(structuredData["@context"], "https://schema.org");
+        const graphTypes = structuredData["@graph"].map((entity) => entity["@type"]);
+        assert.ok(graphTypes.includes("BlogPosting"), `${filename} BlogPosting`);
+        assert.ok(graphTypes.includes("BreadcrumbList"), `${filename} BreadcrumbList`);
+        const article = structuredData["@graph"].find((entity) => entity["@type"] === "BlogPosting");
+        assert.equal(article["@id"], `${expectedUrl}#article`);
+        assert.equal(article.author["@id"], `${productionOrigin}/#organization`);
+        assert.equal(article.publisher["@id"], `${productionOrigin}/#organization`);
+        assert.equal(article.datePublished, publicationDate);
+        assert.equal(article.dateModified, publicationDate);
+        assert.match(markup, /30 November 2026/);
       }
     }
     if (filename === "index.html") {
@@ -143,4 +176,18 @@ test("concept catalogue cards use section-level headings under the page heading"
 test("social sharing image exists and is a PNG asset", async () => {
   const image = await readFile(new URL("../og-card.png", import.meta.url));
   assert.deepEqual([...image.subarray(0, 8)], [137, 80, 78, 71, 13, 10, 26, 10]);
+});
+
+test("Insights layout handles tablet navigation, narrow tables, and reduced motion", async () => {
+  const sharedStyles = await readFile(new URL("../styles.css", import.meta.url), "utf8");
+  const insightsStyles = await readFile(new URL("../insights.css", import.meta.url), "utf8");
+  assert.match(sharedStyles, /@media\s*\(min-width:\s*801px\)\s*and\s*\(max-width:\s*1100px\)/);
+  assert.match(insightsStyles, /@media\s*\(prefers-reduced-motion:\s*reduce\)[\s\S]*?\.insight-card:hover\s*\{\s*transform:\s*none;/);
+  assert.match(insightsStyles, /\.article-body table\s*\{[^}]*overflow-x:\s*auto/);
+
+  for (const filename of ["index.html", insightsHub, ...articlePages]) {
+    const markup = await readFile(new URL(`../${filename}`, import.meta.url), "utf8");
+    assert.match(markup, /styles\.css\?v=7/, `${filename} shared stylesheet version`);
+    assert.match(markup, /insights\.css\?v=2/, `${filename} editorial stylesheet version`);
+  }
 });
