@@ -4,7 +4,6 @@
   const storageKey = "nearly-theme";
   const root = document.documentElement;
   const themeColor = document.querySelector('meta[name="theme-color"]');
-  const systemTheme = window.matchMedia("(prefers-color-scheme: dark)");
   let storedTheme = null;
   let currentTheme = "light";
   let toggle;
@@ -15,7 +14,7 @@
     if (preference === "light" || preference === "dark") storedTheme = preference;
   } catch (error) {
     storageAvailable = false;
-    console.warn("Theme preference storage is unavailable; using the system preference.", error);
+    console.warn("Theme preference storage is unavailable; using light mode.", error);
   }
 
   function drawIcon(theme) {
@@ -77,11 +76,7 @@
     }
   }
 
-  applyTheme(storedTheme || (systemTheme.matches ? "dark" : "light"));
-
-  systemTheme.addEventListener("change", (event) => {
-    if (!storedTheme) applyTheme(event.matches ? "dark" : "light");
-  });
+  applyTheme(storedTheme || "light");
 
   document.addEventListener("DOMContentLoaded", () => {
     const nav = document.querySelector("[data-nav]");

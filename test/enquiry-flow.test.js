@@ -1052,10 +1052,10 @@ testCases.push(["all active pages use the current immutable styles and script as
   const htmlFiles = (await readdir(projectRoot)).filter((file) => file.endsWith(".html"));
   const pages = await Promise.all(htmlFiles.map((file) => readFile(join(projectRoot, file), "utf8")));
   const markup = pages.join("\n");
-  assert.doesNotMatch(markup, /styles\.css\?v=4/);
+  assert.doesNotMatch(markup, /styles\.css\?v=(?:[0-5])(?:["&])/);
   assert.doesNotMatch(markup, /script\.js\?v=(?:[0-6])(?:["&])/);
   assert.doesNotMatch(markup, /contact-form\.js\?v=(?:[0-8])(?:["&])/);
-  assert.match(markup, /styles\.css\?v=5/);
+  assert.match(markup, /styles\.css\?v=6/);
   assert.match(markup, /script\.js\?v=7/);
   assert.match(markup, /contact-form\.js\?v=9/);
   for (const page of htmlFiles) {
